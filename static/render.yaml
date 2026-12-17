@@ -1,0 +1,45 @@
+# Render Blueprint – place this file in the ROOT of your GitHub repo.
+#
+# Expected repo layout (single-service setup, UI served by FastAPI):
+#   main.py
+#   credit_risk_model.pkl
+#   best_threshould.pkl
+#   requirements.txt
+#   runtime.txt
+#   render.yaml
+#   static/
+#     index.html
+#     style.css
+#     script.js
+
+services:
+  - type: web
+    name: risklens-credit-risk
+    runtime: python
+    plan: free
+    region: singapore          # closest Render region to India
+    branch: main               # change if your branch has a different name
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /
+    autoDeploy: true
+    envVars:
+      - key: PYTHON_VERSION
+        value: 3.11.9
+
+# ---------------------------------------------------------------------
+# OPTIONAL: if you prefer to host the UI as a separate Static Site
+# instead of serving it from FastAPI, remove the `static/` mount from
+# main.py, keep the CORS middleware, put the three UI files in a folder
+# called `frontend/`, and add this second service:
+#
+#  - type: web
+#    name: risklens-ui
+#    runtime: static
+#    rootDir: frontend
+#    buildCommand: echo "static site"
+#    staticPublishPath: .
+#
+# Then open the UI, click the gear icon, and paste your API URL
+# (e.g. https://risklens-credit-risk.onrender.com).
+# ---------------------------------------------------------------------

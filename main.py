@@ -5,6 +5,7 @@ import joblib
 from contextlib import asynccontextmanager
 from typing import Annotated  
 from fastapi.middleware.cors import CORSMiddleware
+from fastapi.staticfiles import StaticFiles 
 
  
 ml_model={}
@@ -42,9 +43,7 @@ class LoanApplication(BaseModel):
     cb_person_cred_hist_length: Annotated[int, Field(ge=0)]
 
     
-@app.get("/")
-def hello():
-    return {"message": "Hello World"}
+
 @app.post("/predict")
 def predict(data : LoanApplication):
       input_df = pd.DataFrame([data.dict()]) 
@@ -56,3 +55,9 @@ def predict(data : LoanApplication):
           "threshold":ml_model["threshold"] ,
           "Result":"Highg Risk" if prediction==1 else "Low Risk "
        }
+      
+app.mount(
+    "/",
+    StaticFiles(directory="static", html=True),
+    name="static"
+)
