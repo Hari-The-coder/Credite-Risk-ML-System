@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>RiskLens – Loan default risk check</title>
+  <meta name="description" content="Enter applicant and loan details to get a default probability and a low or high risk decision from a machine learning model.">
+  <link rel="icon" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%230b1628'/%3E%3Cpath d='M6 22a10 10 0 0 1 20 0' fill='none' stroke='%232b59ff' stroke-width='3' stroke-linecap='round'/%3E%3Cpath d='M16 22l5-7' stroke='%23fff' stroke-width='2.5' stroke-linecap='round'/%3E%3C/svg%3E">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,500;12..96,700&family=Instrument+Sans:wght@400;500;600&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <div class="shell">
+
+    <header class="topbar">
+      <a class="brand" href="./" aria-label="RiskLens home">
+        <svg viewBox="0 0 32 32" width="30" height="30" aria-hidden="true">
+          <rect width="32" height="32" rx="9" fill="#0b1628"/>
+          <path d="M6 22a10 10 0 0 1 20 0" fill="none" stroke="#2b59ff" stroke-width="3" stroke-linecap="round"/>
+          <path d="M16 22l5-7" stroke="#fff" stroke-width="2.5" stroke-linecap="round"/>
+        </svg>
+        <span>RiskLens</span>
+      </a>
+      <div class="topbar-right">
+        <button type="button" id="apiStatus" class="status" data-state="checking" title="Click to check the API again">
+          <span class="status-dot" aria-hidden="true"></span>
+          <span id="apiStatusText">Checking API</span>
+        </button>
+        <button type="button" id="settingsBtn" class="icon-btn" aria-label="API settings" title="API settings">
+          <svg viewBox="0 0 24 24" width="20" height="20" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="12" cy="12" r="3"/>
+            <path d="M19.4 15a1.7 1.7 0 0 0 .3 1.8l.1.1a2 2 0 1 1-2.8 2.8l-.1-.1a1.7 1.7 0 0 0-1.8-.3 1.7 1.7 0 0 0-1 1.5V21a2 2 0 1 1-4 0v-.1a1.7 1.7 0 0 0-1.1-1.5 1.7 1.7 0 0 0-1.8.3l-.1.1a2 2 0 1 1-2.8-2.8l.1-.1a1.7 1.7 0 0 0 .3-1.8 1.7 1.7 0 0 0-1.5-1H3a2 2 0 1 1 0-4h.1a1.7 1.7 0 0 0 1.5-1.1 1.7 1.7 0 0 0-.3-1.8l-.1-.1a2 2 0 1 1 2.8-2.8l.1.1a1.7 1.7 0 0 0 1.8.3h0a1.7 1.7 0 0 0 1-1.5V3a2 2 0 1 1 4 0v.1a1.7 1.7 0 0 0 1 1.5h0a1.7 1.7 0 0 0 1.8-.3l.1-.1a2 2 0 1 1 2.8 2.8l-.1.1a1.7 1.7 0 0 0-.3 1.8v0a1.7 1.7 0 0 0 1.5 1H21a2 2 0 1 1 0 4h-.1a1.7 1.7 0 0 0-1.5 1z"/>
+          </svg>
+        </button>
+      </div>
+    </header>
+
+    <div class="layout">
+
+      <!-- ============ FORM ============ -->
+      <section class="sheet" aria-labelledby="pageTitle">
+        <div class="intro">
+          <h1 id="pageTitle">How likely is this loan to default?</h1>
+          <p>Fill in the applicant and loan details. The model returns a default probability and a low or high risk call.</p>
+        </div>
+
+        <form id="loanForm" novalidate autocomplete="off">
+
+          <div class="block">
+            <h2 class="block-title">Applicant</h2>
+
+            <div class="grid grid-2">
+              <div class="field">
+                <label for="person_age">Age</label>
+                <div class="input-wrap">
+                  <input id="person_age" name="person_age" type="number" inputmode="numeric" min="18" step="1" placeholder="28">
+                  <span class="suffix">years</span>
+                </div>
+                <small class="error" role="alert"></small>
+              </div>
+
+              <div class="field">
+                <label for="person_income">Annual income</label>
+                <div class="input-wrap">
+                  <input id="person_income" name="person_income" type="number" inputmode="decimal" min="0" step="any" placeholder="65000">
+                </div>
+                <small class="error" role="alert"></small>
+              </div>
+
+              <div class="field">
+                <label for="person_emp_length">Employment length</label>
+                <div class="input-wrap">
+                  <input id="person_emp_length" name="person_emp_length" type="number" inputmode="numeric" min="0" step="1" placeholder="4">
+                  <span class="suffix">years</span>
+                </div>
+                <small class="error" role="alert"></small>
+              </div>
+
+              <div class="field">
+                <label for="cb_person_cred_hist_length">Credit history length</label>
+                <div class="input-wrap">
+                  <input id="cb_person_cred_hist_length" name="cb_person_cred_hist_length" type="number" inputmode="numeric" min="0" step="1" placeholder="6">
+                  <span class="suffix">years</span>
+                </div>
+                <small class="error" role="alert"></small>
+              </div>
+            </div>
+
+            <fieldset class="group">
+              <legend>Home ownership</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="person_home_ownership" value="RENT" checked><span>Rent</span></label>
+                <label class="chip"><input type="radio" name="person_home_ownership" value="OWN"><span>Own</span></label>
+                <label class="chip"><input type="radio" name="person_home_ownership" value="MORTGAGE"><span>Mortgage</span></label>
+                <label class="chip"><input type="radio" name="person_home_ownership" value="OTHER"><span>Other</span></label>
+              </div>
+            </fieldset>
+
+            <label class="switch" for="cb_person_default_on_file">
+              <input id="cb_person_default_on_file" name="cb_person_default_on_file" type="checkbox" role="switch">
+              <span class="switch-track" aria-hidden="true"><span class="switch-thumb"></span></span>
+              <span class="switch-text">
+                <strong>Previous default on file</strong>
+                <em id="defaultHint">No default recorded</em>
+              </span>
+            </label>
+          </div>
+
+          <div class="block">
+            <h2 class="block-title">Loan</h2>
+
+            <fieldset class="group">
+              <legend>Purpose</legend>
+              <div class="chips">
+                <label class="chip"><input type="radio" name="loan_intent" value="EDUCATION"><span>Education</span></label>
+                <label class="chip"><input type="radio" name="loan_intent" value="MEDICAL"><span>Medical</span></label>
+                <label class="chip"><input type="radio" name="loan_intent" value="VENTURE"><span>Venture</span></label>
+                <label class="chip"><input type="radio" name="loan_intent" value="PERSONAL" checked><span>Personal</span></label>
+                <label class="chip"><input type="radio" name="loan_intent" value="DEBTCONSOLIDATION"><span>Debt consolidation</span></label>
+                <label class="chip"><input type="radio" name="loan_intent" value="HOMEIMPROVEMENT"><span>Home improvement</span></label>
+              </div>
+            </fieldset>
+
+            <fieldset class="group">
+              <legend>Loan grade <span class="legend-note">A is the strongest, G the weakest</span></legend>
+              <div class="grades">
+                <label class="grade"><input type="radio" name="loan_grade" value="A"><span>A</span></label>
+                <label class="grade"><input type="radio" name="loan_grade" value="B" checked><span>B</span></label>
+                <label class="grade"><input type="radio" name="loan_grade" value="C"><span>C</span></label>
+                <label class="grade"><input type="radio" name="loan_grade" value="D"><span>D</span></label>
+                <label class="grade"><input type="radio" name="loan_grade" value="E"><span>E</span></label>
+                <label class="grade"><input type="radio" name="loan_grade" value="F"><span>F</span></label>
+                <label class="grade"><input type="radio" name="loan_grade" value="G"><span>G</span></label>
+              </div>
+            </fieldset>
+
+            <div class="grid grid-3">
+              <div class="field">
+                <label for="loan_amnt">Loan amount</label>
+                <div class="input-wrap">
+                  <input id="loan_amnt" name="loan_amnt" type="number" inputmode="decimal" min="0" step="any" placeholder="12000">
+                </div>
+                <small class="error" role="alert"></small>
+              </div>
+
+              <div class="field">
+                <label for="loan_int_rate">Interest rate</label>
+                <div class="input-wrap">
+                  <input id="loan_int_rate" name="loan_int_rate" type="number" inputmode="decimal" min="0" max="100" step="any" placeholder="11.5">
+                  <span class="suffix">%</span>
+                </div>
+                <small class="error" role="alert"></small>
+              </div>
+
+              <div class="field">
+                <label for="loan_percent_income">Loan ÷ income</label>
+                <div class="input-wrap is-readonly">
+                  <input id="loan_percent_income" name="loan_percent_income" type="text" readonly tabindex="-1" placeholder="Auto">
+                </div>
+                <small class="hint" id="ltiHint">Filled in from amount and income</small>
+              </div>
+            </div>
+          </div>
+
+          <div class="actions">
+            <button type="submit" class="btn primary" id="submitBtn">
+              <span class="btn-label">Check risk</span>
+              <span class="btn-spinner" aria-hidden="true"></span>
+            </button>
+            <div class="action-links">
+              <button type="button" class="link-btn" id="lowSample">Fill low-risk example</button>
+              <button type="button" class="link-btn" id="highSample">Fill high-risk example</button>
+              <button type="button" class="link-btn" id="resetBtn">Clear form</button>
+            </div>
+          </div>
+
+        </form>
+      </section>
+
+      <!-- ============ INSTRUMENT ============ -->
+      <aside class="instrument" id="instrument" data-mode="idle" aria-live="polite" aria-label="Prediction result">
+        <h2 class="inst-title">Default probability</h2>
+
+        <div class="gauge">
+          <svg id="gauge" viewBox="0 0 200 122" role="img" aria-label="Gauge showing default probability from 0 to 100 percent">
+            <defs>
+              <linearGradient id="gaugeGrad" gradientUnits="userSpaceOnUse" x1="20" y1="0" x2="180" y2="0">
+                <stop offset="0" stop-color="#2fbf8f"/>
+                <stop offset="0.5" stop-color="#f2b63d"/>
+                <stop offset="1" stop-color="#ef5a5a"/>
+              </linearGradient>
+            </defs>
+            <path class="g-track" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100"/>
+            <path id="gFill" class="g-fill" d="M 20 100 A 80 80 0 0 1 180 100" pathLength="100"/>
+            <line id="gThr" class="g-thr" x1="0" y1="0" x2="0" y2="0"/>
+            <line id="gNeedle" class="g-needle" x1="100" y1="100" x2="38" y2="100"/>
+            <circle class="g-hub" cx="100" cy="100" r="7"/>
+            <text class="g-end" x="20" y="117" text-anchor="middle">0%</text>
+            <text class="g-end" x="180" y="117" text-anchor="middle">100%</text>
+          </svg>
+        </div>
+
+        <div class="readout" aria-hidden="true">
+          <span id="readoutNum">–</span><span class="readout-pct" id="readoutPct" hidden>%</span>
+        </div>
+
+        <div class="views">
+          <div class="view" data-view="idle">
+            <p class="view-title">Waiting for an application</p>
+            <p class="view-text">Complete the form and press Check risk. The needle settles on the model's estimate.</p>
+          </div>
+
+          <div class="view" data-view="loading" hidden>
+            <p class="view-title" id="loadingTitle">Sending application</p>
+            <p class="view-text" id="loadingNote">Scoring with the model.</p>
+          </div>
+
+          <div class="view" data-view="result" hidden>
+            <p class="verdict"><span class="verdict-dot" aria-hidden="true"></span><strong id="verdictText">Low risk</strong></p>
+            <p class="view-text" id="verdictNote"></p>
+            <dl class="facts">
+              <div><dt>Decision threshold</dt><dd id="factThr">–</dd></div>
+              <div><dt>Gap to threshold</dt><dd id="factGap">–</dd></div>
+              <div><dt>Loan as share of income</dt><dd id="factLti">–</dd></div>
+            </dl>
+            <button type="button" class="btn light" id="againBtn">Check another applicant</button>
+          </div>
+
+          <div class="view" data-view="error" hidden>
+            <p class="view-title" id="errorTitle">Couldn't get a prediction</p>
+            <p class="view-text" id="errorText"></p>
+            <button type="button" class="btn light" id="retryBtn">Try again</button>
+          </div>
+        </div>
+      </aside>
+
+    </div>
+
+    <footer class="footer">
+      <p>The model estimates risk from the details entered. Use it to support a lending decision, not to replace one.</p>
+    </footer>
+  </div>
+
+  <dialog id="settingsDialog" class="dialog">
+    <form method="dialog" id="settingsForm">
+      <h2>API address</h2>
+      <p>Leave this empty when this page is served by the same FastAPI app. If the API lives on its own Render service, enter its URL.</p>
+      <label for="apiBaseInput">API URL</label>
+      <input id="apiBaseInput" type="text" inputmode="url" placeholder="https://your-api.onrender.com" spellcheck="false">
+      <div class="dialog-actions">
+        <button type="button" class="btn quiet" id="settingsCancel">Cancel</button>
+        <button type="button" class="btn quiet" id="settingsClear">Use same origin</button>
+        <button type="button" class="btn primary" id="settingsSave">Save address</button>
+      </div>
+    </form>
+  </dialog>
+
+  <script src="script.js" defer></script>
+</body>
+</html>
